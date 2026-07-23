@@ -1,7 +1,22 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import Product
 
-class ProductSerializers(serializers.ModelSerializer):
+User = get_user_model()
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+
     class Meta:
-        model = Product
-        fields = ['id', 'name', 'category', 'price', 'description', 'stock', 'rating', 'status', 'brand']
+        model = User
+        fields = ["id", "username", "birth_date",  "password"]
+        read_only_fields = ["id"]
+
+    def create(self, validated_data):
+        user = User.objects.create_user(
+            username=validated_data["username"],
+            password=validated_data["password"],
+            birth_date=validated_data.get("birth_date", None),
+
+        )
+        return user
